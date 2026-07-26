@@ -191,291 +191,6 @@ graph TD
 
 <div class="page-break"></div>
 
-# Design Patterns, Implementation Issues, and Software Reuse
-
-_(Based on Ian Sommerville, "Software Engineering" - Chapter 7, Sections 7.2, 7.3)_
-
-**Design patterns** represent reusable descriptions of accumulated software engineering wisdom and proven solutions to common object-oriented design problems.
-
----
-
-## 1. Fundamentals of Design Patterns
-
-### 1.1 Origin & Purpose
-
-- **Origin:** Adapted from Christopher Alexander's building architecture patterns and formalized for software by the **"Gang of Four" (GoF: Gamma, Helm, Johnson, Vlissides - 1995)**.
-- **Purpose:** Provides a shared vocabulary for developers and enables high-level concept reuse without forcing concrete implementation choices.
-
----
-
-### 1.2 The Four Essential Elements of a Design Pattern (GoF)
-
-```mermaid
-graph TD
-    P1["1. Pattern Name\n(Standardized concise reference)"] --> Pattern["Design Pattern Structure"]
-    P2["2. Problem Description\n(Motivation & Applicability criteria)"] --> Pattern
-    P3["3. Solution Description\n(Abstract template of classes & responsibilities)"] --> Pattern
-    P4["4. Statement of Consequences\n(Results, trade-offs, and side effects)"] --> Pattern
-
-    style Pattern fill:#e0f7fa,stroke:#00838f,stroke-width:2px
-```
-
-1.  **Pattern Name:** A meaningful, standardized reference to the pattern (e.g., _Observer_, _Facade_).
-2.  **Problem Description:** Explains when the pattern applies, including motivation and environmental prerequisites.
-3.  **Solution Description:** An abstract template defining design components, their roles, and relationships (usually modeled with UML class diagrams).
-4.  **Statement of Consequences:** The results, benefits, trade-offs, and performance impacts of applying the pattern.
-
----
-
-## 2. Deep-Dive: The Observer Design Pattern
-
-### 2.1 Intent and Motivation
-
-- **Intent:** Decouples an object maintaining state information from the various displays rendering that state.
-- **Mechanism:** When the target object's state changes, all registered observer displays are automatically notified and refreshed.
-
-```mermaid
-graph LR
-    Sub["Subject Data\n(A: 40, B: 25, C: 15)"] -->|Notify State Change| Obs1["Observer 1\n(Bar Chart View)"]
-    Sub -->|Notify State Change| Obs2["Observer 2\n(Tabular Grid View)"]
-
-    style Sub fill:#fff3e0,stroke:#e65100,stroke-width:2px
-    style Obs1 fill:#e0f7fa,stroke:#00838f,stroke-width:2px
-    style Obs2 fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
-```
-
----
-
-### 2.2 Standard UML Class Model of the Observer Pattern
-
-```mermaid
-classDiagram
-    class Subject {
-        <<abstract>>
-        +Attach(Observer)
-        +Detach(Observer)
-        +Notify()
-    }
-
-    class Observer {
-        <<interface>>
-        +Update()*
-    }
-
-    class ConcreteSubject {
-        +getState()
-        +subjectState
-    }
-
-    class ConcreteObserver {
-        +Update()
-        +observerState
-    }
-
-    Subject <|-- ConcreteSubject
-    Observer <|-- ConcreteObserver
-    Subject "1" --> "*" Observer : observers
-    ConcreteObserver --> ConcreteSubject : subject
-```
-
-#### Class Roles & Responsibilities:
-
-- **`Subject` (Abstract):** Maintains a list of registered observers and provides `Attach()` and `Detach()` methods.
-- **`Notify()`:** Loops through all registered observers (`for all o in observers`) and calls `o.Update()`.
-- **`ConcreteSubject`:** Holds the actual application state (`subjectState`) and provides `getState()`.
-- **`Observer` (Interface):** Defines the `Update()` interface for receiving notifications.
-- **`ConcreteObserver`:** Maintains a copy of the subject state (`observerState`) and updates its display whenever `Update()` is invoked.
-
-#### Consequences & Trade-offs:
-
-- _Advantage:_ Minimal coupling between Subject and Observers.
-- _Disadvantage:_ Can cause cascading update storms or unneeded display refreshes if changes occur rapidly.
-
----
-
-### 2.3 Key Examples of GoF Design Patterns
-
-| Pattern Name  | Category   | Primary Purpose                                                                                                |
-| :------------ | :--------- | :------------------------------------------------------------------------------------------------------------- |
-| **Observer**  | Behavioral | Notifies multiple dependent objects automatically when one object changes state.                               |
-| **Facade**    | Structural | Provides a simplified, unified high-level interface to a complex subsystem of classes.                         |
-| **Iterator**  | Behavioral | Provides a standard sequential way to access elements of a collection without exposing its internal structure. |
-| **Decorator** | Structural | Dynamically attaches additional responsibilities and capabilities to an object at runtime.                     |
-
----
-
-## 3. Implementation Issues: Software Reuse
-
-Modern software is built primarily by reusing existing components and frameworks rather than writing code from scratch.
-
-### 3.1 The 4 Abstraction Levels of Software Reuse
-
-```mermaid
-graph TD
-    L4["4. System Level\n(Reusing entire COTS applications & Product Lines)"] --> L3["3. Component Level\n(Reusing object collections & UI Frameworks)"]
-    L3 --> L2["2. Object Level\n(Reusing library classes like JavaMail)"]
-    L2 --> L1["1. Abstraction Level\n(Reusing Design & Architectural Patterns)"]
-
-    style L4 fill:#ffebee,stroke:#c62828,stroke-width:2px
-    style L3 fill:#fff3e0,stroke:#e65100,stroke-width:2px
-    style L2 fill:#e0f7fa,stroke:#00838f,stroke-width:2px
-    style L1 fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
-```
-
-1.  **Abstraction Level:** Reusing conceptual design knowledge (Design & Architectural Patterns).
-2.  **Object Level:** Directly reusing classes and methods from language libraries (e.g., `java.util`, `JavaMail`).
-3.  **Component Level:** Reusing integrated collections of classes and frameworks (e.g., Spring Framework, React UI components).
-4.  **System Level:** Reusing entire off-the-shelf Commercial Off-The-Shelf (COTS) software applications or enterprise product lines.
-
----
-
-### 3.2 Four Core Costs of Software Reuse
-
-1.  **Search & Assessment Cost:** Time spent evaluating reusable assets.
-2.  **License Purchase Cost:** Expense of buying commercial software assets.
-3.  **Adaptation & Configuration Cost:** Tailoring reusable code to match local requirements.
-4.  **Integration Cost:** Resolving conflicting assumptions between external components.
-
----
-
-## 4. Implementation Issues: Configuration Management (CM)
-
-**Configuration Management (CM)** is the process of managing changes to software components to ensure coordinated, error-free team development.
-
-### 4.1 Four Fundamental CM Activities
-
-```mermaid
-graph TD
-    CM["Configuration Management"] --> VM["1. Version Management\n(Tracking revisions via Git / Subversion)"]
-    CM --> SI["2. System Integration\n(Build automation via Make / Gradle)"]
-    CM --> PT["3. Problem Tracking\n(Bug logging via Bugzilla / GitHub Issues)"]
-    CM --> RM["4. Release Management\n(Packaging & distributing releases)"]
-
-    style CM fill:#e0f7fa,stroke:#00838f,stroke-width:2px
-```
-
-1.  **Version Management:** Tracks component revisions and prevents developers from overwriting each other's code (e.g., Git, Subversion).
-2.  **System Integration:** Automatically compiles and links specific component versions to build executable system releases (e.g., GNU Make, Gradle).
-3.  **Problem Tracking:** Logs user bug reports and tracks resolution progress (e.g., Bugzilla, GitHub Issues).
-4.  **Release Management:** Plans, packages, and distributes official software releases to customers.
-
----
-
-## 5. Host-Target Development and Deployment
-
-Production software is typically written on a **Host (Development Platform)** and executed on a **Target (Execution Platform)**.
-
-### 5.1 Host vs. Target Architecture
-
-```mermaid
-graph LR
-    subgraph Host ["Host Platform (Development)"]
-        IDE["IDE / Editors"]
-        Compilers["Compilers & Simulators"]
-        CMTool["Configuration Tools"]
-    end
-
-    Host -->|"Deploy / Download"| Target
-
-    subgraph Target ["Target Platform (Execution)"]
-        OS["Operating System / JVM"]
-        Runtime["Runtime Libraries"]
-        Hardware["Physical Hardware / Sensors"]
-    end
-
-    style Host fill:#e0f7fa,stroke:#00838f,stroke-width:2px
-    style Target fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
-```
-
----
-
-### 5.2 Three Key Target Deployment Rules
-
-1.  **Hardware/Software Compatibility:** Components requiring specific GPU/OS architectures must deploy on matching target nodes.
-2.  **Availability Redundancy:** High-availability systems deploy duplicate active components across multiple target servers for fault tolerance.
-3.  **IPC Latency Co-location:** Components with heavy Inter-Process Communication (IPC) should be co-located on the same physical server to eliminate network delay.
-
----
-
-
-<div class="page-break"></div>
-
-# Open-Source Development and Software Licensing
-
-_(Based on Ian Sommerville, "Software Engineering" - Chapter 7, Section 7.4)_
-
-**Open-source development** is an approach to software engineering where the source code of a software system is published openly, inviting volunteer communities to participate in testing, debugging, and extending the software.
-
----
-
-## 1. Fundamentals of Open-Source Development
-
-### 1.1 Development Model and Core Groups
-
-- **Origin:** Rooted in the **Free Software Foundation (FSF)**, which advocates that software source code should never be proprietary.
-- **Community Model:** Uses the Internet to recruit developers worldwide. While anyone can submit bug fixes or feature requests, successful open-source projects rely on a **small core group of maintainers** who inspect and approve all code commits.
-- **Major Open-Source Systems:**
-  - _Operating Systems:_ Linux, Android OS.
-  - _Web & Database Servers:_ Apache HTTP Server, MySQL.
-  - _Development Platforms:_ Java, Eclipse IDE, Python.
-
----
-
-### 1.2 Open-Source Business Models
-
-Companies adopting open-source software generate revenue without selling code licenses by:
-
-1.  **Selling Add-On Support & Consulting:** Offering professional installation, training, and maintenance contracts.
-2.  **Hosted Cloud Services (SaaS):** Running and managing open-source systems on cloud infrastructure for enterprise clients.
-3.  **Dual Licensing:** Offering a free open-source version alongside a paid commercial version with premium features.
-
----
-
-## 2. Open-Source Software Licensing
-
-> [!IMPORTANT]
-> **Key Legal Concept:**
-> Open source does **NOT** mean public domain or copyright-free. Source code remains legally owned by its creators, who enforce mandatory usage terms via **Open-Source Software Licenses**.
-
----
-
-### 2.1 The Three Major Open-Source License Models
-
-```mermaid
-graph TD
-    Lic["Open-Source License Models"] --> GPL["1. GNU General Public License (GPL)\n(Reciprocal / Copyleft)"]
-    Lic --> LGPL["2. GNU Lesser General Public License (LGPL)\n(Weak Reciprocal / Library Linking)"]
-    Lic --> BSD["3. BSD / MIT License\n(Non-Reciprocal / Permissive)"]
-
-    style GPL fill:#ffebee,stroke:#c62828,stroke-width:2px
-    style LGPL fill:#fff3e0,stroke:#e65100,stroke-width:2px
-    style BSD fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
-```
-
-| License Type                                 | Category                        | Core Terms & Restrictions                                                                                                                                        | Commercial Impact                                                                                      |
-| :------------------------------------------- | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
-| **GNU General Public License (GPL)**         | **Reciprocal (Copyleft)**       | If your software includes or derives from GPL code, **your entire application must be open-sourced under GPL**.                                                  | **High Risk for Proprietary Products.** Cannot sell closed-source binary products containing GPL code. |
-| **GNU Lesser General Public License (LGPL)** | **Weak Reciprocal**             | You can link proprietary applications to LGPL components without open-sourcing your code. **Only modifications to the LGPL component itself must be published.** | **Medium Risk.** Safe for linking standard dynamic libraries.                                          |
-| **BSD / MIT License**                        | **Non-Reciprocal (Permissive)** | Allows incorporating code into proprietary closed-source products without releasing your source code. Requires only crediting original authors.                  | **Low Risk.** Highly popular for commercial enterprise product development.                            |
-
----
-
-## 3. Six Organizational Open-Source Management Rules
-
-According to Bayersdorfer, software development organizations using open-source software must establish 6 operational guidelines:
-
-1.  **Component & License Tracking:** Maintain an exact repository log of all downloaded open-source components and valid copies of their active licenses.
-2.  **Pre-Use License Evaluation:** Audit open-source component licenses prior to integration to ensure compliance with commercial product goals.
-3.  **Evolution Pathway Roadmapping:** Monitor open-source project development roadmaps to anticipate breaking changes.
-4.  **Developer License Education:** Train software engineers on license compliance risks (e.g., avoiding accidental GPL contamination).
-5.  **Automated License Auditing:** Use automated code-scanning tools to detect unauthorized open-source snippet pasting in production repositories.
-6.  **Active Community Participation:** Contribute fixes and financial support back to the open-source projects the organization relies upon.
-
----
-
-
-<div class="page-break"></div>
-
 # Interaction Models and Sequence Diagrams
 *(Based on Ian Sommerville, "Software Engineering" - Chapter 5)*
 
@@ -2346,6 +2061,291 @@ sequenceDiagram
     DI->>CC: transmitTelemetryData (droneID, telemetry)
     deactivate DI
 ```
+
+
+<div class="page-break"></div>
+
+# Design Patterns, Implementation Issues, and Software Reuse
+
+_(Based on Ian Sommerville, "Software Engineering" - Chapter 7, Sections 7.2, 7.3)_
+
+**Design patterns** represent reusable descriptions of accumulated software engineering wisdom and proven solutions to common object-oriented design problems.
+
+---
+
+## 1. Fundamentals of Design Patterns
+
+### 1.1 Origin & Purpose
+
+- **Origin:** Adapted from Christopher Alexander's building architecture patterns and formalized for software by the **"Gang of Four" (GoF: Gamma, Helm, Johnson, Vlissides - 1995)**.
+- **Purpose:** Provides a shared vocabulary for developers and enables high-level concept reuse without forcing concrete implementation choices.
+
+---
+
+### 1.2 The Four Essential Elements of a Design Pattern (GoF)
+
+```mermaid
+graph TD
+    P1["1. Pattern Name\n(Standardized concise reference)"] --> Pattern["Design Pattern Structure"]
+    P2["2. Problem Description\n(Motivation & Applicability criteria)"] --> Pattern
+    P3["3. Solution Description\n(Abstract template of classes & responsibilities)"] --> Pattern
+    P4["4. Statement of Consequences\n(Results, trade-offs, and side effects)"] --> Pattern
+
+    style Pattern fill:#e0f7fa,stroke:#00838f,stroke-width:2px
+```
+
+1.  **Pattern Name:** A meaningful, standardized reference to the pattern (e.g., _Observer_, _Facade_).
+2.  **Problem Description:** Explains when the pattern applies, including motivation and environmental prerequisites.
+3.  **Solution Description:** An abstract template defining design components, their roles, and relationships (usually modeled with UML class diagrams).
+4.  **Statement of Consequences:** The results, benefits, trade-offs, and performance impacts of applying the pattern.
+
+---
+
+## 2. Deep-Dive: The Observer Design Pattern
+
+### 2.1 Intent and Motivation
+
+- **Intent:** Decouples an object maintaining state information from the various displays rendering that state.
+- **Mechanism:** When the target object's state changes, all registered observer displays are automatically notified and refreshed.
+
+```mermaid
+graph LR
+    Sub["Subject Data\n(A: 40, B: 25, C: 15)"] -->|Notify State Change| Obs1["Observer 1\n(Bar Chart View)"]
+    Sub -->|Notify State Change| Obs2["Observer 2\n(Tabular Grid View)"]
+
+    style Sub fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    style Obs1 fill:#e0f7fa,stroke:#00838f,stroke-width:2px
+    style Obs2 fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+```
+
+---
+
+### 2.2 Standard UML Class Model of the Observer Pattern
+
+```mermaid
+classDiagram
+    class Subject {
+        <<abstract>>
+        +Attach(Observer)
+        +Detach(Observer)
+        +Notify()
+    }
+
+    class Observer {
+        <<interface>>
+        +Update()*
+    }
+
+    class ConcreteSubject {
+        +getState()
+        +subjectState
+    }
+
+    class ConcreteObserver {
+        +Update()
+        +observerState
+    }
+
+    Subject <|-- ConcreteSubject
+    Observer <|-- ConcreteObserver
+    Subject "1" --> "*" Observer : observers
+    ConcreteObserver --> ConcreteSubject : subject
+```
+
+#### Class Roles & Responsibilities:
+
+- **`Subject` (Abstract):** Maintains a list of registered observers and provides `Attach()` and `Detach()` methods.
+- **`Notify()`:** Loops through all registered observers (`for all o in observers`) and calls `o.Update()`.
+- **`ConcreteSubject`:** Holds the actual application state (`subjectState`) and provides `getState()`.
+- **`Observer` (Interface):** Defines the `Update()` interface for receiving notifications.
+- **`ConcreteObserver`:** Maintains a copy of the subject state (`observerState`) and updates its display whenever `Update()` is invoked.
+
+#### Consequences & Trade-offs:
+
+- _Advantage:_ Minimal coupling between Subject and Observers.
+- _Disadvantage:_ Can cause cascading update storms or unneeded display refreshes if changes occur rapidly.
+
+---
+
+### 2.3 Key Examples of GoF Design Patterns
+
+| Pattern Name  | Category   | Primary Purpose                                                                                                |
+| :------------ | :--------- | :------------------------------------------------------------------------------------------------------------- |
+| **Observer**  | Behavioral | Notifies multiple dependent objects automatically when one object changes state.                               |
+| **Facade**    | Structural | Provides a simplified, unified high-level interface to a complex subsystem of classes.                         |
+| **Iterator**  | Behavioral | Provides a standard sequential way to access elements of a collection without exposing its internal structure. |
+| **Decorator** | Structural | Dynamically attaches additional responsibilities and capabilities to an object at runtime.                     |
+
+---
+
+## 3. Implementation Issues: Software Reuse
+
+Modern software is built primarily by reusing existing components and frameworks rather than writing code from scratch.
+
+### 3.1 The 4 Abstraction Levels of Software Reuse
+
+```mermaid
+graph TD
+    L4["4. System Level\n(Reusing entire COTS applications & Product Lines)"] --> L3["3. Component Level\n(Reusing object collections & UI Frameworks)"]
+    L3 --> L2["2. Object Level\n(Reusing library classes like JavaMail)"]
+    L2 --> L1["1. Abstraction Level\n(Reusing Design & Architectural Patterns)"]
+
+    style L4 fill:#ffebee,stroke:#c62828,stroke-width:2px
+    style L3 fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    style L2 fill:#e0f7fa,stroke:#00838f,stroke-width:2px
+    style L1 fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+```
+
+1.  **Abstraction Level:** Reusing conceptual design knowledge (Design & Architectural Patterns).
+2.  **Object Level:** Directly reusing classes and methods from language libraries (e.g., `java.util`, `JavaMail`).
+3.  **Component Level:** Reusing integrated collections of classes and frameworks (e.g., Spring Framework, React UI components).
+4.  **System Level:** Reusing entire off-the-shelf Commercial Off-The-Shelf (COTS) software applications or enterprise product lines.
+
+---
+
+### 3.2 Four Core Costs of Software Reuse
+
+1.  **Search & Assessment Cost:** Time spent evaluating reusable assets.
+2.  **License Purchase Cost:** Expense of buying commercial software assets.
+3.  **Adaptation & Configuration Cost:** Tailoring reusable code to match local requirements.
+4.  **Integration Cost:** Resolving conflicting assumptions between external components.
+
+---
+
+## 4. Implementation Issues: Configuration Management (CM)
+
+**Configuration Management (CM)** is the process of managing changes to software components to ensure coordinated, error-free team development.
+
+### 4.1 Four Fundamental CM Activities
+
+```mermaid
+graph TD
+    CM["Configuration Management"] --> VM["1. Version Management\n(Tracking revisions via Git / Subversion)"]
+    CM --> SI["2. System Integration\n(Build automation via Make / Gradle)"]
+    CM --> PT["3. Problem Tracking\n(Bug logging via Bugzilla / GitHub Issues)"]
+    CM --> RM["4. Release Management\n(Packaging & distributing releases)"]
+
+    style CM fill:#e0f7fa,stroke:#00838f,stroke-width:2px
+```
+
+1.  **Version Management:** Tracks component revisions and prevents developers from overwriting each other's code (e.g., Git, Subversion).
+2.  **System Integration:** Automatically compiles and links specific component versions to build executable system releases (e.g., GNU Make, Gradle).
+3.  **Problem Tracking:** Logs user bug reports and tracks resolution progress (e.g., Bugzilla, GitHub Issues).
+4.  **Release Management:** Plans, packages, and distributes official software releases to customers.
+
+---
+
+## 5. Host-Target Development and Deployment
+
+Production software is typically written on a **Host (Development Platform)** and executed on a **Target (Execution Platform)**.
+
+### 5.1 Host vs. Target Architecture
+
+```mermaid
+graph LR
+    subgraph Host ["Host Platform (Development)"]
+        IDE["IDE / Editors"]
+        Compilers["Compilers & Simulators"]
+        CMTool["Configuration Tools"]
+    end
+
+    Host -->|"Deploy / Download"| Target
+
+    subgraph Target ["Target Platform (Execution)"]
+        OS["Operating System / JVM"]
+        Runtime["Runtime Libraries"]
+        Hardware["Physical Hardware / Sensors"]
+    end
+
+    style Host fill:#e0f7fa,stroke:#00838f,stroke-width:2px
+    style Target fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+```
+
+---
+
+### 5.2 Three Key Target Deployment Rules
+
+1.  **Hardware/Software Compatibility:** Components requiring specific GPU/OS architectures must deploy on matching target nodes.
+2.  **Availability Redundancy:** High-availability systems deploy duplicate active components across multiple target servers for fault tolerance.
+3.  **IPC Latency Co-location:** Components with heavy Inter-Process Communication (IPC) should be co-located on the same physical server to eliminate network delay.
+
+---
+
+
+<div class="page-break"></div>
+
+# Open-Source Development and Software Licensing
+
+_(Based on Ian Sommerville, "Software Engineering" - Chapter 7, Section 7.4)_
+
+**Open-source development** is an approach to software engineering where the source code of a software system is published openly, inviting volunteer communities to participate in testing, debugging, and extending the software.
+
+---
+
+## 1. Fundamentals of Open-Source Development
+
+### 1.1 Development Model and Core Groups
+
+- **Origin:** Rooted in the **Free Software Foundation (FSF)**, which advocates that software source code should never be proprietary.
+- **Community Model:** Uses the Internet to recruit developers worldwide. While anyone can submit bug fixes or feature requests, successful open-source projects rely on a **small core group of maintainers** who inspect and approve all code commits.
+- **Major Open-Source Systems:**
+  - _Operating Systems:_ Linux, Android OS.
+  - _Web & Database Servers:_ Apache HTTP Server, MySQL.
+  - _Development Platforms:_ Java, Eclipse IDE, Python.
+
+---
+
+### 1.2 Open-Source Business Models
+
+Companies adopting open-source software generate revenue without selling code licenses by:
+
+1.  **Selling Add-On Support & Consulting:** Offering professional installation, training, and maintenance contracts.
+2.  **Hosted Cloud Services (SaaS):** Running and managing open-source systems on cloud infrastructure for enterprise clients.
+3.  **Dual Licensing:** Offering a free open-source version alongside a paid commercial version with premium features.
+
+---
+
+## 2. Open-Source Software Licensing
+
+> [!IMPORTANT]
+> **Key Legal Concept:**
+> Open source does **NOT** mean public domain or copyright-free. Source code remains legally owned by its creators, who enforce mandatory usage terms via **Open-Source Software Licenses**.
+
+---
+
+### 2.1 The Three Major Open-Source License Models
+
+```mermaid
+graph TD
+    Lic["Open-Source License Models"] --> GPL["1. GNU General Public License (GPL)\n(Reciprocal / Copyleft)"]
+    Lic --> LGPL["2. GNU Lesser General Public License (LGPL)\n(Weak Reciprocal / Library Linking)"]
+    Lic --> BSD["3. BSD / MIT License\n(Non-Reciprocal / Permissive)"]
+
+    style GPL fill:#ffebee,stroke:#c62828,stroke-width:2px
+    style LGPL fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    style BSD fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+```
+
+| License Type                                 | Category                        | Core Terms & Restrictions                                                                                                                                        | Commercial Impact                                                                                      |
+| :------------------------------------------- | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| **GNU General Public License (GPL)**         | **Reciprocal (Copyleft)**       | If your software includes or derives from GPL code, **your entire application must be open-sourced under GPL**.                                                  | **High Risk for Proprietary Products.** Cannot sell closed-source binary products containing GPL code. |
+| **GNU Lesser General Public License (LGPL)** | **Weak Reciprocal**             | You can link proprietary applications to LGPL components without open-sourcing your code. **Only modifications to the LGPL component itself must be published.** | **Medium Risk.** Safe for linking standard dynamic libraries.                                          |
+| **BSD / MIT License**                        | **Non-Reciprocal (Permissive)** | Allows incorporating code into proprietary closed-source products without releasing your source code. Requires only crediting original authors.                  | **Low Risk.** Highly popular for commercial enterprise product development.                            |
+
+---
+
+## 3. Six Organizational Open-Source Management Rules
+
+According to Bayersdorfer, software development organizations using open-source software must establish 6 operational guidelines:
+
+1.  **Component & License Tracking:** Maintain an exact repository log of all downloaded open-source components and valid copies of their active licenses.
+2.  **Pre-Use License Evaluation:** Audit open-source component licenses prior to integration to ensure compliance with commercial product goals.
+3.  **Evolution Pathway Roadmapping:** Monitor open-source project development roadmaps to anticipate breaking changes.
+4.  **Developer License Education:** Train software engineers on license compliance risks (e.g., avoiding accidental GPL contamination).
+5.  **Automated License Auditing:** Use automated code-scanning tools to detect unauthorized open-source snippet pasting in production repositories.
+6.  **Active Community Participation:** Contribute fixes and financial support back to the open-source projects the organization relies upon.
+
+---
 
 
 <div class="page-break"></div>

@@ -79,247 +79,6 @@ graph LR
 
 <div class="page-break"></div>
 
-# COCOMO Cost Modeling: Part 1
-*(Based on Ian Sommerville, "Software Engineering" - Chapter 23)*
-
-## 1. Overview of COCOMO II
-The **COCOMO II (COnstructive COst MOdel II)** is the most widely known empirical, algorithmic software cost estimation model. Derived by Barry Boehm and his collaborators, it was built by collecting and analyzing historical data from a large number of completed software projects.
-
-### 1.1 Evolution from COCOMO 81
-*   **Original COCOMO (COCOMO 81):** Focused primarily on custom code development from scratch (Organic, Semi-detached, and Embedded modes).
-*   **COCOMO II:** Updated to match modern software engineering practices, such as rapid software development (using dynamic languages), database programming, and component reuse.
-
----
-
-## 2. The Four COCOMO II Submodels
-To produce increasingly detailed estimates as the project moves through its lifecycle, COCOMO II provides four distinct submodels:
-
-![COCOMO Estimation Models](Images/23.10.png)
-
-1.  **Application Composition Model:** Used for prototyping and projects built via database programming, scripting, or composing existing components. Size is measured in **Application Points**.
-2.  **Early Design Model:** Used during the early design stage after requirements are agreed. Size is estimated in **Function Points**, converted to **KSLOC**, and adjusted by 7 multipliers.
-3.  **Reuse Model:** Used to calculate the effort required to integrate reusable white-box components or automatically generated code.
-4.  **Post-Architecture Model:** The most detailed model, used once the system architecture is designed. Size is estimated in KSLOC and adjusted by **17 cost drivers** and **5 scale factors**.
-
----
-
-## 3. The Application Composition Model
-This model is designed for rapid prototyping or systems built from database/reusable scripting components.
-
-### 3.1 Sizing via New Application Points (NAP)
-Size is calculated in **Application Points** (or Object Points) based on four metrics:
-1.  The number of separate screens or web pages.
-2.  The number of reports produced.
-3.  The number of imperatively programmed modules (e.g., Java files).
-4.  The number of lines of scripting or database code.
-
-These application points are adjusted for complexity and developer/tool productivity (**PROD**):
-
-| Developer Experience & Tool Capability | Very Low | Low | Nominal | High | Very High |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **PROD (NAP / Month)** | 4 | 7 | 13 | 25 | 50 |
-
-### 3.2 Effort Formula
-$$\text{Effort (PM)} = \frac{\text{NAP} \times \left(1 - \frac{\%\text{reuse}}{100}\right)}{\text{PROD}}$$
-
-Where:
-*   **PM:** Effort in Person-Months.
-*   **NAP:** Number of Application Points.
-*   **%reuse:** The percentage of code drawn from pre-existing reusable components.
-*   **PROD:** Productivity rate from the table above.
-
----
-
-### 3.3 Solved Numerical Example: Application Composition
-**Problem:** A team is developing a prototype system estimated to contain **80 Application Points**. The project is expected to utilize **30% pre-existing reusable components**. The development team has **Nominal** experience and tool capability. 
-Calculate the estimated development effort.
-
-*   **Given:**
-    *   $\text{NAP} = 80$
-    *   $\%\text{reuse} = 30$
-    *   $\text{PROD} = 13$ (from the Nominal rating)
-
-*   **Calculation:**
-$$\text{PM} = \frac{80 \times \left(1 - \frac{30}{100}\right)}{13}$$
-$$\text{PM} = \frac{80 \times 0.7}{13} = \frac{56}{13} \approx \mathbf{4.31 \text{ Person-Months}}$$
-
----
-
-## 4. The Early Design Model
-Used before architectural design details are finalized, when user requirements are agreed and initial options are being compared.
-
-### 4.1 Effort Formula
-$$\text{Effort (PM)} = 2.94 \times \text{Size}^B \times M$$
-
-Where:
-*   **Size:** Expressed in **KSLOC** (Thousands of Lines of Source Code), estimated by converting Function Points to code size based on the target programming language.
-*   **B (Complexity Exponent):** Varies from **1.1 to 1.24** depending on organizational scale factors (novelty, flexibility, maturity, etc.).
-*   **M (Multiplier):** Calculated by multiplying **7 early design multipliers**:
-$$M = \text{PERS} \times \text{PREX} \times \text{RCPX} \times \text{RUSE} \times \text{PDIF} \times \text{SCED} \times \text{FSIL}$$
-
-*   **Cost Multipliers (1 to 6 scale: Very Low to Very High):**
-    *   `PERS`: Personnel capability.
-    *   `PREX`: Personnel experience.
-    *   `RCPX`: Product reliability and complexity.
-    *   `RUSE`: Reuse required.
-    *   `PDIF`: Platform difficulty.
-    *   `SCED`: Schedule constraints.
-    *   `FSIL`: Support facilities.
-
----
-
-### 4.2 Solved Numerical Example: Early Design Model
-**Problem:** A system is estimated to be **40 KSLOC**. The complexity exponent $B$ is calculated to be **1.15**. The multiplier product $M$ is computed as **0.90** (due to highly capable personnel). 
-Calculate the estimated development effort.
-
-*   **Given:**
-    *   $\text{Size} = 40 \text{ KSLOC}$
-    *   $B = 1.15$
-    *   $M = 0.90$
-
-*   **Calculation:**
-$$\text{PM} = 2.94 \times (40)^{1.15} \times 0.90$$
-*   First calculate $40^{1.15}$:
-$$40^{1.15} \approx 69.64$$
-*   Multiply factors:
-$$\text{PM} = 2.94 \times 69.64 \times 0.90 \approx \mathbf{184.27 \text{ Person-Months}}$$
-
-
-<div class="page-break"></div>
-
-# COCOMO Cost Modeling: Part 2
-*(Based on Ian Sommerville, "Software Engineering" - Chapter 23)*
-
-## 1. The COCOMO II Reuse Model
-The reuse model calculates the effort needed to integrate pre-existing white-box reusable code components or automatically generated code.
-
-### 1.1 Black-Box vs. White-Box Reuse
-*   **Black-Box Reuse:** Code is integrated without making changes (e.g., standard libraries). Development effort is assumed to be **zero**, and its size is ignored in effort calculations.
-*   **White-Box Reuse:** Reused code must be adapted, understood, and modified to integrate with new code.
-
-### 1.2 Equivalent Source Lines of Code (ESLOC)
-To calculate effort for white-box reuse, the code size is converted to **ESLOC (Equivalent Source Lines of Code)** using the following formula:
-
-$$\text{ESLOC} = \text{ASLOC} \times \left(1 - \frac{\text{AT}}{100}\right) \times \text{AAM}$$
-
-Where:
-*   **ASLOC:** The number of lines of code in the reused components that need changes.
-*   **AT:** The percentage of reused code that can be modified automatically (reducing manual adaptation effort).
-*   **AAM (Adaptation Adjustment Multiplier):** Adjusts the estimate based on three factors:
-$$\text{AAM} = \text{AA} + \text{SU} + \text{AAF}$$
-    *   **AA (Assessment Factor):** The effort spent searching for and evaluating the component for reuse (ranges from **0 to 8**).
-    *   **SU (Software Understanding):** The effort required to understand the code (ranges from **10** for clean, object-oriented code to **50** for complex, unstructured code).
-    *   **AAF (Adaptation Adjustment Factor):** The effort required to make design, code, and integration changes.
-
-Once ESLOC is calculated, it is plugged into the effort formula as the **Size** parameter:
-$$\text{Effort} = A \times \text{ESLOC}^B \times M$$
-
----
-
-### 1.3 Solved Numerical Example: ESLOC & Reuse Effort
-**Problem:** A project is reusing **20,000 lines of code (ASLOC)** from an older system. **20% of the modifications can be done automatically (AT)**. 
-The Adaptation Adjustment Multiplier (AAM) factors are: $\text{AA} = 4$, $\text{SU} = 20$, and $\text{AAF} = 16$. 
-Calculate the **ESLOC** and the estimated effort if $A = 2.94$, $B = 1.10$, and $M = 1.0$.
-
-*   **Given:**
-    *   $\text{ASLOC} = 20,000$ (or 20 KSLOC)
-    *   $\text{AT} = 20$
-    *   $\text{AAM} = \frac{\text{AA} + \text{SU} + \text{AAF}}{100} = \frac{4 + 20 + 16}{100} = \frac{40}{100} = 0.40$
-
-*   **Calculation for ESLOC:**
-$$\text{ESLOC} = 20,000 \times \left(1 - \frac{20}{100}\right) \times 0.40$$
-$$\text{ESLOC} = 20,000 \times 0.80 \times 0.40 = 16,000 \times 0.40 = \mathbf{6,400 \text{ LOC}} \quad (6.4 \text{ KSLOC})$$
-
-*   **Calculation for Effort:**
-$$\text{Effort} = 2.94 \times (6.4)^{1.10} \times 1.0$$
-*   First calculate $6.4^{1.10}$:
-$$6.4^{1.10} \approx 7.64$$
-*   Multiply factors:
-$$\text{Effort} = 2.94 \times 7.64 \times 1.0 \approx \mathbf{22.46 \text{ Person-Months}}$$
-
----
-
-## 2. The Post-Architecture Level
-This model is the most detailed COCOMO II submodel. It is applied after the initial software architecture has been designed.
-
-### 2.1 Total Size Calculation
-$$\text{Total Size} = \text{SLOC (New Code)} + \text{ESLOC (Reused Code)} + \text{Modified Code (Requirements Volatility)}$$
-
-### 2.2 Exponent B Calculation (Scale Factors)
-Unlike the early design model where $B$ is a generic range, the Post-Architecture model calculates $B$ using **5 scale factors** rated on a **0 (Extra-High / Excellent)** to **5 (Very Low / Poor)** scale:
-
-1.  **Precedentedness (PREC):** Experience of the organization in this specific domain.
-2.  **Development Flexibility (FLEX):** Degree of flexibility allowed by the client.
-3.  **Architecture/Risk Resolution (RESL):** Depth of risk analysis carried out.
-4.  **Team Cohesion (TEAM):** How well the team works together.
-5.  **Process Maturity (PMAT):** The organization's CMM process maturity rating.
-
-$$\text{Exponent B} = 1.01 + \frac{\sum(\text{Scale Factor Ratings})}{100}$$
-
----
-
-### 2.3 Solved Numerical Example: Exponent B
-**Problem:** An organization has the following scale factor ratings for a new project:
-*   Precedentedness (PREC): Low (rating = 4)
-*   Development Flexibility (FLEX): Very High (rating = 1)
-*   Architecture/Risk Resolution (RESL): Very Low (rating = 5)
-*   Team Cohesion (TEAM): Nominal (rating = 3)
-*   Process Maturity (PMAT): Nominal (rating = 3)
-Calculate the Exponent $B$.
-
-*   **Calculation:**
-$$\sum(\text{Ratings}) = 4 + 1 + 5 + 3 + 3 = 16$$
-$$\text{Exponent B} = 1.01 + \frac{16}{100} = 1.01 + 0.16 = \mathbf{1.17}$$
-
----
-
-## 3. Project Duration and Staffing
-
-### 3.1 Time to Develop (TDEV) Formula
-COCOMO II estimates the nominal calendar time (in months) required to complete a project using this equation:
-
-$$\text{TDEV} = 3 \times (\text{PM})^{(0.33 + 0.2 \times (B - 1.01))}$$
-
-Where:
-*   **PM:** Effort calculated from the COCOMO model (Person-Months).
-*   **B:** The complexity exponent calculated above.
-
----
-
-### 3.2 Solved Numerical Example: TDEV Calculation
-**Problem:** A project is estimated to require **80 Person-Months (PM)** of effort. The complexity exponent $B$ has been calculated as **1.16**. 
-Calculate the estimated nominal project duration in months.
-
-*   **Given:**
-    *   $\text{PM} = 80$
-    *   $B = 1.16$
-
-*   **Calculation:**
-*   First calculate the exponent term:
-$$\text{Exponent} = 0.33 + 0.2 \times (1.16 - 1.01) = 0.33 + 0.2 \times (0.15) = 0.33 + 0.03 = 0.36$$
-*   Now apply the formula:
-$$\text{TDEV} = 3 \times (80)^{0.36}$$
-*   Calculate $80^{0.36}$:
-$$80^{0.36} \approx 4.84$$
-*   Multiply:
-$$\text{TDEV} = 3 \times 4.84 \approx \mathbf{14.52 \text{ Months}}$$
-
----
-
-### 3.3 Schedule Compression & Brooks' Law
-*   **Schedule Compression (Accelerating Delivery):** 
-    *   If a customer demands the software earlier than the nominal $TDEV$, the team must compress the schedule.
-    *   Compression increases the overall effort required. COCOMO accounts for this via the **SCED (Schedule) multiplier**.
-    *   *Example:* Compressing a 13-month nominal schedule down to 10 months (~25% compression) requires a SCED multiplier of **1.43**, adding almost **50% extra effort** to the project.
-*   **Brooks' Law & Staff Allocation Limits:**
-    *   You **cannot** calculate the number of people needed by dividing Effort by Schedule: $\text{Staff} \neq \text{PM} / \text{TDEV}$.
-    *   Adding people to a project reduces individual developer productivity due to increased communication and integration overhead (known as **Brooks' Law**: *"Adding human power to a late software project makes it later"*).
-    *   *Example:* If 4 people can finish a project in 13 months (52 PM), completing the same work in 11 months will actually require 6 people (66 PM), not just 5.
-*   **Staffing Curve:** Teams should start small (initial design), peak during coding/testing, and scale down during deployment. Rapid early staffing spikes correlate with project delays.
-
-
-<div class="page-break"></div>
-
 # Risk Management in Software Projects
 *(Based on Ian Sommerville, "Software Engineering" - Chapter 22)*
 
@@ -1124,6 +883,247 @@ $$S = \frac{\text{Effort}}{\text{Development Time}} = \frac{2693.52}{31.40} \app
 1.  **Size Estimation Difficulty:** Early in the project, it is highly difficult to predict the exact size of the code (KLOC) because design choices (such as database reuse vs. custom development) haven't been finalized.
 2.  **Subjectivity of Cost Drivers:** Determining complexity exponents ($B$) and multipliers ($M$) relies on subjective human judgment, which can vary significantly between different modelers.
 3.  **Need for Calibration:** Models perform best when calibrated using local historical data, but very few organizations collect project metrics in a format that supports calibration.
+
+
+<div class="page-break"></div>
+
+# COCOMO Cost Modeling: Part 1
+*(Based on Ian Sommerville, "Software Engineering" - Chapter 23)*
+
+## 1. Overview of COCOMO II
+The **COCOMO II (COnstructive COst MOdel II)** is the most widely known empirical, algorithmic software cost estimation model. Derived by Barry Boehm and his collaborators, it was built by collecting and analyzing historical data from a large number of completed software projects.
+
+### 1.1 Evolution from COCOMO 81
+*   **Original COCOMO (COCOMO 81):** Focused primarily on custom code development from scratch (Organic, Semi-detached, and Embedded modes).
+*   **COCOMO II:** Updated to match modern software engineering practices, such as rapid software development (using dynamic languages), database programming, and component reuse.
+
+---
+
+## 2. The Four COCOMO II Submodels
+To produce increasingly detailed estimates as the project moves through its lifecycle, COCOMO II provides four distinct submodels:
+
+![COCOMO Estimation Models](Images/23.10.png)
+
+1.  **Application Composition Model:** Used for prototyping and projects built via database programming, scripting, or composing existing components. Size is measured in **Application Points**.
+2.  **Early Design Model:** Used during the early design stage after requirements are agreed. Size is estimated in **Function Points**, converted to **KSLOC**, and adjusted by 7 multipliers.
+3.  **Reuse Model:** Used to calculate the effort required to integrate reusable white-box components or automatically generated code.
+4.  **Post-Architecture Model:** The most detailed model, used once the system architecture is designed. Size is estimated in KSLOC and adjusted by **17 cost drivers** and **5 scale factors**.
+
+---
+
+## 3. The Application Composition Model
+This model is designed for rapid prototyping or systems built from database/reusable scripting components.
+
+### 3.1 Sizing via New Application Points (NAP)
+Size is calculated in **Application Points** (or Object Points) based on four metrics:
+1.  The number of separate screens or web pages.
+2.  The number of reports produced.
+3.  The number of imperatively programmed modules (e.g., Java files).
+4.  The number of lines of scripting or database code.
+
+These application points are adjusted for complexity and developer/tool productivity (**PROD**):
+
+| Developer Experience & Tool Capability | Very Low | Low | Nominal | High | Very High |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **PROD (NAP / Month)** | 4 | 7 | 13 | 25 | 50 |
+
+### 3.2 Effort Formula
+$$\text{Effort (PM)} = \frac{\text{NAP} \times \left(1 - \frac{\%\text{reuse}}{100}\right)}{\text{PROD}}$$
+
+Where:
+*   **PM:** Effort in Person-Months.
+*   **NAP:** Number of Application Points.
+*   **%reuse:** The percentage of code drawn from pre-existing reusable components.
+*   **PROD:** Productivity rate from the table above.
+
+---
+
+### 3.3 Solved Numerical Example: Application Composition
+**Problem:** A team is developing a prototype system estimated to contain **80 Application Points**. The project is expected to utilize **30% pre-existing reusable components**. The development team has **Nominal** experience and tool capability. 
+Calculate the estimated development effort.
+
+*   **Given:**
+    *   $\text{NAP} = 80$
+    *   $\%\text{reuse} = 30$
+    *   $\text{PROD} = 13$ (from the Nominal rating)
+
+*   **Calculation:**
+$$\text{PM} = \frac{80 \times \left(1 - \frac{30}{100}\right)}{13}$$
+$$\text{PM} = \frac{80 \times 0.7}{13} = \frac{56}{13} \approx \mathbf{4.31 \text{ Person-Months}}$$
+
+---
+
+## 4. The Early Design Model
+Used before architectural design details are finalized, when user requirements are agreed and initial options are being compared.
+
+### 4.1 Effort Formula
+$$\text{Effort (PM)} = 2.94 \times \text{Size}^B \times M$$
+
+Where:
+*   **Size:** Expressed in **KSLOC** (Thousands of Lines of Source Code), estimated by converting Function Points to code size based on the target programming language.
+*   **B (Complexity Exponent):** Varies from **1.1 to 1.24** depending on organizational scale factors (novelty, flexibility, maturity, etc.).
+*   **M (Multiplier):** Calculated by multiplying **7 early design multipliers**:
+$$M = \text{PERS} \times \text{PREX} \times \text{RCPX} \times \text{RUSE} \times \text{PDIF} \times \text{SCED} \times \text{FSIL}$$
+
+*   **Cost Multipliers (1 to 6 scale: Very Low to Very High):**
+    *   `PERS`: Personnel capability.
+    *   `PREX`: Personnel experience.
+    *   `RCPX`: Product reliability and complexity.
+    *   `RUSE`: Reuse required.
+    *   `PDIF`: Platform difficulty.
+    *   `SCED`: Schedule constraints.
+    *   `FSIL`: Support facilities.
+
+---
+
+### 4.2 Solved Numerical Example: Early Design Model
+**Problem:** A system is estimated to be **40 KSLOC**. The complexity exponent $B$ is calculated to be **1.15**. The multiplier product $M$ is computed as **0.90** (due to highly capable personnel). 
+Calculate the estimated development effort.
+
+*   **Given:**
+    *   $\text{Size} = 40 \text{ KSLOC}$
+    *   $B = 1.15$
+    *   $M = 0.90$
+
+*   **Calculation:**
+$$\text{PM} = 2.94 \times (40)^{1.15} \times 0.90$$
+*   First calculate $40^{1.15}$:
+$$40^{1.15} \approx 69.64$$
+*   Multiply factors:
+$$\text{PM} = 2.94 \times 69.64 \times 0.90 \approx \mathbf{184.27 \text{ Person-Months}}$$
+
+
+<div class="page-break"></div>
+
+# COCOMO Cost Modeling: Part 2
+*(Based on Ian Sommerville, "Software Engineering" - Chapter 23)*
+
+## 1. The COCOMO II Reuse Model
+The reuse model calculates the effort needed to integrate pre-existing white-box reusable code components or automatically generated code.
+
+### 1.1 Black-Box vs. White-Box Reuse
+*   **Black-Box Reuse:** Code is integrated without making changes (e.g., standard libraries). Development effort is assumed to be **zero**, and its size is ignored in effort calculations.
+*   **White-Box Reuse:** Reused code must be adapted, understood, and modified to integrate with new code.
+
+### 1.2 Equivalent Source Lines of Code (ESLOC)
+To calculate effort for white-box reuse, the code size is converted to **ESLOC (Equivalent Source Lines of Code)** using the following formula:
+
+$$\text{ESLOC} = \text{ASLOC} \times \left(1 - \frac{\text{AT}}{100}\right) \times \text{AAM}$$
+
+Where:
+*   **ASLOC:** The number of lines of code in the reused components that need changes.
+*   **AT:** The percentage of reused code that can be modified automatically (reducing manual adaptation effort).
+*   **AAM (Adaptation Adjustment Multiplier):** Adjusts the estimate based on three factors:
+$$\text{AAM} = \text{AA} + \text{SU} + \text{AAF}$$
+    *   **AA (Assessment Factor):** The effort spent searching for and evaluating the component for reuse (ranges from **0 to 8**).
+    *   **SU (Software Understanding):** The effort required to understand the code (ranges from **10** for clean, object-oriented code to **50** for complex, unstructured code).
+    *   **AAF (Adaptation Adjustment Factor):** The effort required to make design, code, and integration changes.
+
+Once ESLOC is calculated, it is plugged into the effort formula as the **Size** parameter:
+$$\text{Effort} = A \times \text{ESLOC}^B \times M$$
+
+---
+
+### 1.3 Solved Numerical Example: ESLOC & Reuse Effort
+**Problem:** A project is reusing **20,000 lines of code (ASLOC)** from an older system. **20% of the modifications can be done automatically (AT)**. 
+The Adaptation Adjustment Multiplier (AAM) factors are: $\text{AA} = 4$, $\text{SU} = 20$, and $\text{AAF} = 16$. 
+Calculate the **ESLOC** and the estimated effort if $A = 2.94$, $B = 1.10$, and $M = 1.0$.
+
+*   **Given:**
+    *   $\text{ASLOC} = 20,000$ (or 20 KSLOC)
+    *   $\text{AT} = 20$
+    *   $\text{AAM} = \frac{\text{AA} + \text{SU} + \text{AAF}}{100} = \frac{4 + 20 + 16}{100} = \frac{40}{100} = 0.40$
+
+*   **Calculation for ESLOC:**
+$$\text{ESLOC} = 20,000 \times \left(1 - \frac{20}{100}\right) \times 0.40$$
+$$\text{ESLOC} = 20,000 \times 0.80 \times 0.40 = 16,000 \times 0.40 = \mathbf{6,400 \text{ LOC}} \quad (6.4 \text{ KSLOC})$$
+
+*   **Calculation for Effort:**
+$$\text{Effort} = 2.94 \times (6.4)^{1.10} \times 1.0$$
+*   First calculate $6.4^{1.10}$:
+$$6.4^{1.10} \approx 7.64$$
+*   Multiply factors:
+$$\text{Effort} = 2.94 \times 7.64 \times 1.0 \approx \mathbf{22.46 \text{ Person-Months}}$$
+
+---
+
+## 2. The Post-Architecture Level
+This model is the most detailed COCOMO II submodel. It is applied after the initial software architecture has been designed.
+
+### 2.1 Total Size Calculation
+$$\text{Total Size} = \text{SLOC (New Code)} + \text{ESLOC (Reused Code)} + \text{Modified Code (Requirements Volatility)}$$
+
+### 2.2 Exponent B Calculation (Scale Factors)
+Unlike the early design model where $B$ is a generic range, the Post-Architecture model calculates $B$ using **5 scale factors** rated on a **0 (Extra-High / Excellent)** to **5 (Very Low / Poor)** scale:
+
+1.  **Precedentedness (PREC):** Experience of the organization in this specific domain.
+2.  **Development Flexibility (FLEX):** Degree of flexibility allowed by the client.
+3.  **Architecture/Risk Resolution (RESL):** Depth of risk analysis carried out.
+4.  **Team Cohesion (TEAM):** How well the team works together.
+5.  **Process Maturity (PMAT):** The organization's CMM process maturity rating.
+
+$$\text{Exponent B} = 1.01 + \frac{\sum(\text{Scale Factor Ratings})}{100}$$
+
+---
+
+### 2.3 Solved Numerical Example: Exponent B
+**Problem:** An organization has the following scale factor ratings for a new project:
+*   Precedentedness (PREC): Low (rating = 4)
+*   Development Flexibility (FLEX): Very High (rating = 1)
+*   Architecture/Risk Resolution (RESL): Very Low (rating = 5)
+*   Team Cohesion (TEAM): Nominal (rating = 3)
+*   Process Maturity (PMAT): Nominal (rating = 3)
+Calculate the Exponent $B$.
+
+*   **Calculation:**
+$$\sum(\text{Ratings}) = 4 + 1 + 5 + 3 + 3 = 16$$
+$$\text{Exponent B} = 1.01 + \frac{16}{100} = 1.01 + 0.16 = \mathbf{1.17}$$
+
+---
+
+## 3. Project Duration and Staffing
+
+### 3.1 Time to Develop (TDEV) Formula
+COCOMO II estimates the nominal calendar time (in months) required to complete a project using this equation:
+
+$$\text{TDEV} = 3 \times (\text{PM})^{(0.33 + 0.2 \times (B - 1.01))}$$
+
+Where:
+*   **PM:** Effort calculated from the COCOMO model (Person-Months).
+*   **B:** The complexity exponent calculated above.
+
+---
+
+### 3.2 Solved Numerical Example: TDEV Calculation
+**Problem:** A project is estimated to require **80 Person-Months (PM)** of effort. The complexity exponent $B$ has been calculated as **1.16**. 
+Calculate the estimated nominal project duration in months.
+
+*   **Given:**
+    *   $\text{PM} = 80$
+    *   $B = 1.16$
+
+*   **Calculation:**
+*   First calculate the exponent term:
+$$\text{Exponent} = 0.33 + 0.2 \times (1.16 - 1.01) = 0.33 + 0.2 \times (0.15) = 0.33 + 0.03 = 0.36$$
+*   Now apply the formula:
+$$\text{TDEV} = 3 \times (80)^{0.36}$$
+*   Calculate $80^{0.36}$:
+$$80^{0.36} \approx 4.84$$
+*   Multiply:
+$$\text{TDEV} = 3 \times 4.84 \approx \mathbf{14.52 \text{ Months}}$$
+
+---
+
+### 3.3 Schedule Compression & Brooks' Law
+*   **Schedule Compression (Accelerating Delivery):** 
+    *   If a customer demands the software earlier than the nominal $TDEV$, the team must compress the schedule.
+    *   Compression increases the overall effort required. COCOMO accounts for this via the **SCED (Schedule) multiplier**.
+    *   *Example:* Compressing a 13-month nominal schedule down to 10 months (~25% compression) requires a SCED multiplier of **1.43**, adding almost **50% extra effort** to the project.
+*   **Brooks' Law & Staff Allocation Limits:**
+    *   You **cannot** calculate the number of people needed by dividing Effort by Schedule: $\text{Staff} \neq \text{PM} / \text{TDEV}$.
+    *   Adding people to a project reduces individual developer productivity due to increased communication and integration overhead (known as **Brooks' Law**: *"Adding human power to a late software project makes it later"*).
+    *   *Example:* If 4 people can finish a project in 13 months (52 PM), completing the same work in 11 months will actually require 6 people (66 PM), not just 5.
+*   **Staffing Curve:** Teams should start small (initial design), peak during coding/testing, and scale down during deployment. Rapid early staffing spikes correlate with project delays.
 
 
 <div class="page-break"></div>
